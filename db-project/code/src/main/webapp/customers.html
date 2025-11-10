@@ -1,0 +1,541 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>客户管理 - 电商数据库系统</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Microsoft YaHei', Arial, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        .header {
+            background: white;
+            padding: 20px 30px;
+            border-radius: 10px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+            margin-bottom: 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .header h1 {
+            color: #333;
+            font-size: 28px;
+        }
+
+        .header .back-btn {
+            background: #667eea;
+            color: white;
+            padding: 10px 20px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            text-decoration: none;
+            font-size: 14px;
+        }
+
+        .header .back-btn:hover {
+            background: #5568d3;
+        }
+
+        .toolbar {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+            margin-bottom: 20px;
+            display: flex;
+            gap: 15px;
+            align-items: center;
+        }
+
+        .search-box {
+            flex: 1;
+            display: flex;
+            gap: 10px;
+        }
+
+        .search-box input {
+            flex: 1;
+            padding: 10px 15px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            font-size: 14px;
+        }
+
+        .btn {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 14px;
+            transition: all 0.3s;
+        }
+
+        .btn-primary {
+            background: #667eea;
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: #5568d3;
+        }
+
+        .btn-success {
+            background: #4CAF50;
+            color: white;
+        }
+
+        .btn-success:hover {
+            background: #45a049;
+        }
+
+        .btn-danger {
+            background: #f44336;
+            color: white;
+        }
+
+        .btn-danger:hover {
+            background: #da190b;
+        }
+
+        .table-container {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th, td {
+            padding: 12px;
+            text-align: left;
+            border-bottom: 1px solid #ddd;
+        }
+
+        th {
+            background: #f5f5f5;
+            color: #333;
+            font-weight: 600;
+        }
+
+        tr:hover {
+            background: #f9f9f9;
+        }
+
+        .actions {
+            display: flex;
+            gap: 10px;
+        }
+
+        .actions button {
+            padding: 5px 15px;
+            border: none;
+            border-radius: 3px;
+            cursor: pointer;
+            font-size: 12px;
+        }
+
+        .loading {
+            text-align: center;
+            padding: 40px;
+            color: #666;
+        }
+
+        .empty {
+            text-align: center;
+            padding: 40px;
+            color: #999;
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.5);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .modal.active {
+            display: flex;
+        }
+
+        .modal-content {
+            background: white;
+            padding: 30px;
+            border-radius: 10px;
+            width: 90%;
+            max-width: 500px;
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+
+        .modal-header {
+            margin-bottom: 20px;
+        }
+
+        .modal-header h2 {
+            color: #333;
+            font-size: 24px;
+        }
+
+        .form-group {
+            margin-bottom: 15px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 5px;
+            color: #333;
+            font-weight: 500;
+        }
+
+        .form-group input,
+        .form-group textarea {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            font-size: 14px;
+        }
+
+        .form-group textarea {
+            resize: vertical;
+            min-height: 80px;
+        }
+
+        .modal-footer {
+            margin-top: 20px;
+            display: flex;
+            gap: 10px;
+            justify-content: flex-end;
+        }
+
+        .stats {
+            background: white;
+            padding: 15px 20px;
+            border-radius: 10px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+            margin-bottom: 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .stats-item {
+            text-align: center;
+        }
+
+        .stats-item .label {
+            color: #666;
+            font-size: 14px;
+            margin-bottom: 5px;
+        }
+
+        .stats-item .value {
+            color: #667eea;
+            font-size: 24px;
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- 头部 -->
+        <div class="header">
+            <h1>👥 客户管理</h1>
+            <a href="index.html" class="back-btn">← 返回首页</a>
+        </div>
+
+        <!-- 统计信息 -->
+        <div class="stats">
+            <div class="stats-item">
+                <div class="label">客户总数</div>
+                <div class="value" id="totalCount">0</div>
+            </div>
+            <div class="stats-item">
+                <div class="label">当前显示</div>
+                <div class="value" id="displayCount">0</div>
+            </div>
+            <div class="stats-item">
+                <div class="label">数据库状态</div>
+                <div class="value" style="font-size: 16px; color: #4CAF50;" id="dbStatus">正常</div>
+            </div>
+        </div>
+
+        <!-- 工具栏 -->
+        <div class="toolbar">
+            <div class="search-box">
+                <input type="text" id="searchInput" placeholder="搜索客户姓名、邮箱或电话...">
+                <button class="btn btn-primary" onclick="searchCustomers()">🔍 搜索</button>
+            </div>
+            <button class="btn btn-success" onclick="showAddModal()">➕ 添加客户</button>
+            <button class="btn btn-primary" onclick="loadCustomers()">🔄 刷新</button>
+        </div>
+
+        <!-- 表格 -->
+        <div class="table-container">
+            <div id="loading" class="loading">
+                <p>正在加载数据...</p>
+            </div>
+            <div id="empty" class="empty" style="display: none;">
+                <p>暂无客户数据</p>
+            </div>
+            <table id="customerTable" style="display: none;">
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>姓名</th>
+                        <th>邮箱</th>
+                        <th>电话</th>
+                        <th>地址</th>
+                        <th>注册时间</th>
+                        <th>操作</th>
+                    </tr>
+                </thead>
+                <tbody id="customerTableBody">
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- 添加客户模态框 -->
+    <div id="addModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>添加新客户</h2>
+            </div>
+            <form id="addForm">
+                <div class="form-group">
+                    <label>姓名 *</label>
+                    <input type="text" id="addName" required>
+                </div>
+                <div class="form-group">
+                    <label>邮箱 *</label>
+                    <input type="email" id="addEmail" required>
+                </div>
+                <div class="form-group">
+                    <label>电话</label>
+                    <input type="tel" id="addPhone">
+                </div>
+                <div class="form-group">
+                    <label>地址</label>
+                    <textarea id="addAddress"></textarea>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn" onclick="closeAddModal()">取消</button>
+                    <button type="submit" class="btn btn-success">保存</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        let allCustomers = [];
+
+        // 加载客户列表
+        async function loadCustomers() {
+            document.getElementById('loading').style.display = 'block';
+            document.getElementById('empty').style.display = 'none';
+            document.getElementById('customerTable').style.display = 'none';
+
+            try {
+                const response = await fetch('/api/customers?action=list');
+                const customers = await response.json();
+                
+                allCustomers = customers;
+                displayCustomers(customers);
+                
+                document.getElementById('totalCount').textContent = customers.length;
+                document.getElementById('displayCount').textContent = customers.length;
+                
+            } catch (error) {
+                console.error('加载客户失败:', error);
+                alert('加载客户数据失败: ' + error.message);
+                document.getElementById('loading').style.display = 'none';
+                document.getElementById('empty').style.display = 'block';
+                document.getElementById('dbStatus').textContent = '离线';
+                document.getElementById('dbStatus').style.color = '#f44336';
+            }
+        }
+
+        // 显示客户列表
+        function displayCustomers(customers) {
+            const tbody = document.getElementById('customerTableBody');
+            tbody.innerHTML = '';
+
+            document.getElementById('loading').style.display = 'none';
+
+            if (customers.length === 0) {
+                document.getElementById('empty').style.display = 'block';
+                document.getElementById('customerTable').style.display = 'none';
+                return;
+            }
+
+            document.getElementById('empty').style.display = 'none';
+            document.getElementById('customerTable').style.display = 'table';
+
+            customers.forEach(customer => {
+                const tr = document.createElement('tr');
+                tr.innerHTML = `
+                    <td>${customer.customerId}</td>
+                    <td>${customer.name}</td>
+                    <td>${customer.email}</td>
+                    <td>${customer.phone || '-'}</td>
+                    <td>${customer.address || '-'}</td>
+                    <td>${formatDate(customer.createTime)}</td>
+                    <td class="actions">
+                        <button class="btn btn-primary" onclick="viewCustomer(${customer.customerId})">查看</button>
+                        <button class="btn btn-danger" onclick="deleteCustomer(${customer.customerId})">删除</button>
+                    </td>
+                `;
+                tbody.appendChild(tr);
+            });
+        }
+
+        // 搜索客户
+        function searchCustomers() {
+            const keyword = document.getElementById('searchInput').value.toLowerCase();
+            
+            if (!keyword) {
+                displayCustomers(allCustomers);
+                document.getElementById('displayCount').textContent = allCustomers.length;
+                return;
+            }
+
+            const filtered = allCustomers.filter(customer => 
+                customer.name.toLowerCase().includes(keyword) ||
+                customer.email.toLowerCase().includes(keyword) ||
+                (customer.phone && customer.phone.includes(keyword))
+            );
+
+            displayCustomers(filtered);
+            document.getElementById('displayCount').textContent = filtered.length;
+        }
+
+        // 显示添加模态框
+        function showAddModal() {
+            document.getElementById('addModal').classList.add('active');
+        }
+
+        // 关闭添加模态框
+        function closeAddModal() {
+            document.getElementById('addModal').classList.remove('active');
+            document.getElementById('addForm').reset();
+        }
+
+        // 添加客户表单提交
+        document.getElementById('addForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+
+            const customer = {
+                name: document.getElementById('addName').value,
+                email: document.getElementById('addEmail').value,
+                phone: document.getElementById('addPhone').value,
+                address: document.getElementById('addAddress').value
+            };
+
+            try {
+                const response = await fetch('/api/customers', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify(customer)
+                });
+
+                const result = await response.json();
+
+                if (result.success) {
+                    alert('客户添加成功！');
+                    closeAddModal();
+                    loadCustomers();
+                } else {
+                    alert('添加失败: ' + (result.error || '未知错误'));
+                }
+            } catch (error) {
+                console.error('添加客户失败:', error);
+                alert('添加客户失败: ' + error.message);
+            }
+        });
+
+        // 查看客户详情
+        function viewCustomer(id) {
+            const customer = allCustomers.find(c => c.customerId === id);
+            if (customer) {
+                alert(`客户详情:\n\nID: ${customer.customerId}\n姓名: ${customer.name}\n邮箱: ${customer.email}\n电话: ${customer.phone || '无'}\n地址: ${customer.address || '无'}\n注册时间: ${formatDate(customer.createTime)}`);
+            }
+        }
+
+        // 删除客户
+        async function deleteCustomer(id) {
+            if (!confirm('确定要删除这个客户吗？')) {
+                return;
+            }
+
+            try {
+                const response = await fetch(`/api/customers?id=${id}`, {
+                    method: 'DELETE'
+                });
+
+                const result = await response.json();
+
+                if (result.success) {
+                    alert('客户删除成功！');
+                    loadCustomers();
+                } else {
+                    alert('删除失败: ' + (result.error || '未知错误'));
+                }
+            } catch (error) {
+                console.error('删除客户失败:', error);
+                alert('删除客户失败: ' + error.message);
+            }
+        }
+
+        // 格式化日期
+        function formatDate(timestamp) {
+            if (!timestamp) return '-';
+            const date = new Date(timestamp);
+            return date.toLocaleString('zh-CN');
+        }
+
+        // 页面加载时执行
+        window.onload = function() {
+            loadCustomers();
+        };
+
+        // 回车搜索
+        document.getElementById('searchInput').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                searchCustomers();
+            }
+        });
+    </script>
+</body>
+</html>
